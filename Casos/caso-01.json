@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "id": "c001",
+    "titulo": "O Último Commit",
+    "autor": "Sistema de Investigação"
+  },
+  "historia_publica": "O CEO da TechVortex foi encontrado morto em sua sala após o lançamento da nova versão do sistema. O servidor caiu, o café estava frio e a porta estava trancada por dentro. Quem deu o 'commit' final na vida do patrão?",
+  "setup": {
+    "min_jogadores": 4,
+    "max_jogadores": 12
+  },
+  "papeis_obrigatorios": [
+    {
+      "tipo": "assassino",
+      "titulo": "Sócio Majoritário",
+      "historia": "Você matou o CEO porque ele ia te demitir. Use o álibi das 21h."
+    },
+    {
+      "tipo": "investigador",
+      "titulo": "Detetive Chefe",
+      "historia": "O laudo diz: Morte às 22h por envenenamento. Alguém está mentindo."
+    }
+  ],
+  "papeis_adicionais": [
+    {
+      "tipo": "testemunha",
+      "titulo": "Desenvolvedor Sênior",
+      "historia": "Você viu o sócio saindo nervoso do elevador às 23h."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Esposa",
+      "historia": "Você discutiu com ele às 21h e saiu. Você é inocente."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Segurança",
+      "historia": "Você notou que a câmera do 10º andar foi desligada às 22:15."
+    }
+  ]
+}
