@@ -7,15 +7,19 @@ export default function EntrarNaSala() {
   const [codigo, setCodigo] = useState('');
   const [nome, setNome] = useState('');
   const [jogadorId, setJogadorId] = useState<string | null>(null);
-  const [salaId, setSalaId] = useState<string | null>(null); // Guardamos o ID da sala para ouvir o fim do jogo
+  const [salaId, setSalaId] = useState<string | null>(null);
   const [meuPapel, setMeuPapel] = useState<{ papel: string, historia: string } | null>(null);
-  const [status, setStatus] = useState<'form' | 'esperando' | 'revelacao'>('form');
+  // Atualizado: adicionamos 'votacao' às etapas possíveis
+  const [status, setStatus] = useState<'form' | 'esperando' | 'votacao' | 'revelacao'>('form');
   const [mensagem, setMensagem] = useState('');
+  
+  // Novos estados para a votação
+  const [listaSuspeitos, setListaSuspeitos] = useState<string[]>([]);
+  const [votoEnviado, setVotoEnviado] = useState(false);
 
-  // --- ESCUTA 01: Verifica se o papel foi atribuído (Realtime Jogador) ---
+  // --- ESCUTA 01: Papel atribuído ---
   useEffect(() => {
     if (!jogadorId) return;
-
     const canalJogador = supabase
       .channel(`jogador_${jogadorId}`)
       .on(
@@ -31,11 +35,10 @@ export default function EntrarNaSala() {
         }
       )
       .subscribe();
-
     return () => { supabase.removeChannel(canalJogador); };
   }, [jogadorId]);
 
-  // --- ESCUTA 02: Verifica se o Inspetor encerrou o jogo (Realtime Sala) ---
+  // --- ESCUTA 02: Status da Sala (Votação ou Revelação) ---
   useEffect(() => {
     if (!salaId) return;
 
@@ -45,7 +48,11 @@ export default function EntrarNaSala() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'salas', filter: `id=eq.${salaId}` },
         (payload) => {
-          if (payload.new.status === 'revelacao') {
+          const novoStatus = payload.new.status;
+          if (novoStatus === 'votacao') {
+            setStatus('votacao');
+            buscarSuspeitos(); // Busca a lista de nomes para votar
+          } else if (novoStatus === 'revelacao') {
             setStatus('revelacao');
           }
         }
@@ -55,11 +62,37 @@ export default function EntrarNaSala() {
     return () => { supabase.removeChannel(canalSala); };
   }, [salaId]);
 
+  // --- FUNÇÃO: Buscar todos os jogadores para a lista de votos ---
+  const buscarSuspeitos = async () => {
+    if (!salaId) return;
+    const { data } = await supabase
+      .from('jogadores')
+      .select('nome')
+      .eq('sala_id', salaId);
+    
+    if (data) {
+      // Filtra para não votar em si mesmo (opcional, mas recomendado)
+      setListaSuspeitos(data.map(j => j.nome).filter(n => n !== nome));
+    }
+  };
+
+  // --- FUNÇÃO: Enviar o Voto ---
+  const enviarVoto = async (nomeVotado: string) => {
+    if (!jogadorId) return;
+    const { error } = await supabase
+      .from('jogadores')
+      .update({ voto: nomeVotado })
+      .eq('id', jogadorId);
+
+    if (!error) {
+      setVotoEnviado(true);
+    }
+  };
+
   const entrar = async () => {
     if (!codigo || !nome) return setMensagem("Preencha tudo.");
     setMensagem("Conectando...");
     
-    // 1. Busca a sala
     const { data: sala } = await supabase
         .from('salas')
         .select('*')
@@ -67,9 +100,8 @@ export default function EntrarNaSala() {
         .single();
 
     if (!sala) return setMensagem("Sala não encontrada.");
-    setSalaId(sala.id); // Salva o ID da sala para a Escuta 02
+    setSalaId(sala.id);
 
-    // 2. Entra na sala
     const { data: novoJogador, error } = await supabase
       .from('jogadores')
       .insert([{ sala_id: sala.id, nome: nome.trim() }])
@@ -117,28 +149,46 @@ export default function EntrarNaSala() {
                 <div className="bg-slate-950 p-4 rounded border border-slate-800">
                    <p className="text-sm text-slate-300 leading-relaxed italic">"{meuPapel.historia}"</p>
                 </div>
-                <p className="text-[10px] text-center text-slate-600 uppercase">Mantenha seu dispositivo oculto.</p>
+                <p className="text-[10px] text-center text-slate-600 uppercase italic">O Inspetor dirá quando for a hora de votar.</p>
               </div>
             )}
           </div>
         )}
 
-        {/* 3. TELA DE REVELAÇÃO FINAL (FIM DE JOGO) */}
+        {/* 3. TELA DE VOTAÇÃO */}
+        {status === 'votacao' && (
+          <div className="space-y-6 animate-in slide-in-from-bottom-4">
+            <h2 className="text-xl font-bold text-yellow-500 uppercase text-center border-b border-slate-800 pb-2">Quem é o Culpado?</h2>
+            
+            {!votoEnviado ? (
+              <div className="grid gap-3">
+                {listaSuspeitos.map((suspeito, i) => (
+                  <button
+                    key={i}
+                    onClick={() => enviarVoto(suspeito)}
+                    className="w-full bg-slate-800 border border-slate-700 hover:border-red-600 p-3 rounded font-bold uppercase text-sm transition-all"
+                  >
+                    {suspeito}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center space-y-4 py-8">
+                <div className="text-4xl">🗳️</div>
+                <p className="text-green-500 font-bold uppercase tracking-widest">Voto Computado!</p>
+                <p className="text-xs text-slate-500 italic">Aguarde o veredito final no monitor...</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 4. TELA DE REVELAÇÃO FINAL */}
         {status === 'revelacao' && (
           <div className="text-center space-y-6 animate-in fade-in duration-700">
             <h1 className="text-4xl font-black text-white uppercase italic tracking-tighter border-b-2 border-red-600 pb-2">Veredito</h1>
             <div className="p-4 rounded bg-white/5 border border-slate-700">
-                {meuPapel?.papel === "Sócio Majoritário" ? (
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold text-red-500 uppercase">VOCÊ FOI PEGO!</h2>
-                        <p className="text-xs text-slate-400">O commit fatal foi rastreado até você.</p>
-                    </div>
-                ) : (
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold text-green-500 uppercase">MISSÃO CUMPRIDA!</h2>
-                        <p className="text-xs text-slate-400">O assassino foi identificado e o caso encerrado.</p>
-                    </div>
-                )}
+                <h2 className="text-2xl font-bold text-red-500 uppercase">FIM DA LINHA</h2>
+                <p className="text-xs text-slate-400 mt-2">O caso foi encerrado pelo Inspetor.</p>
             </div>
             <button onClick={() => window.location.reload()} className="w-full bg-slate-100 text-slate-900 py-3 rounded font-bold uppercase text-sm">Sair</button>
           </div>

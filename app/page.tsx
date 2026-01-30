@@ -1,14 +1,19 @@
 // app/page.tsx
-import fs from 'fs';
-import path from 'path';
 import JogoClient from './JogoClient';
 
-export default function Page() {
-  // 1. Lógica de servidor para ler o seu JSON
-  const caminho = path.join(process.cwd(), 'Casos', 'caso-01.json');
-  const conteudo = fs.readFileSync(caminho, 'utf8');
-  const dadosDoCaso = JSON.parse(conteudo);
+// Importe todos os seus casos aqui
+import caso01 from '../Casos/caso-01.json';
+import caso02 from '../Casos/caso-02.json';
+// Se tiver um caso 03 no futuro: import caso03 from '@/data/caso-03.json';
 
-  // 2. Passamos os dados para o componente que tem os botões
-  return <JogoClient casoInicial={dadosDoCaso} />;
+export default function Page() {
+  // Criamos uma lista com todos os casos importados
+  const listaDeCasos = [caso01, caso02];
+
+  return (
+    <main>
+      {/* Passamos a lista completa para o JogoClient gerenciar a seleção */}
+      <JogoClient casos={listaDeCasos} />
+    </main>
+  );
 }

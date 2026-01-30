@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "id": "c002",
+    "titulo": "Até que a Morte os Separe",
+    "autor": "Baseado em Enigminds"
+  },
+  "historia_publica": "O casamento das famílias Montecchio e D’Aragon terminou em tragédia. Camila foi encontrada morta no Pier do Lago minutos antes de subir ao altar. Cartas de término, GPS alterados e silhuetas na escuridão... todos no círculo íntimo têm um segredo a esconder.",
+  "papeis_obrigatorios": [
+    {
+      "tipo": "assassino",
+      "titulo": "Lorena Bellini (Ex-Namorada)",
+      "historia": "VOCÊ MATOU CAMILA. Daniel te deixou por ela após anos de namoro. Você apareceu no casamento sem ser convidada. Às 19:40, você confrontou Camila no Pier e a estrangulou em um acesso de fúria. SEGREDO: Você perdeu um brinco de safira azul durante a luta. INFORMAÇÃO: Você viu ÁLVARO (o pai do noivo) queimando documentos na Clareira logo após o crime. Use isso para sugerir que ele matou a noiva por questões financeiras."
+    },
+    {
+      "tipo": "investigador",
+      "titulo": "Inspetora Olivia Ferraz",
+      "historia": "VOCÊ TEM O CONTROLE. Sabe que o crime foi às 19:45 e que houve luta. INFORMAÇÕES: 1. Daniel recebeu uma carta de Lorena dizendo que ela estaria lá. 2. O GPS do carro da família mostra que HELENA saiu da rota planejada. 3. JONAS foi visto no Pier tirando fotos escondido antes do corpo ser achado. Confronte-os sobre esses horários."
+    }
+  ],
+  "papeis_adicionais": [
+    {
+      "tipo": "testemunha",
+      "titulo": "Álvaro Montecchio (Pai do Noivo)",
+      "historia": "VOCÊ ESCONDE UM ESCÂNDALO. Você era contra o casamento porque a família D’Aragon está falida. SEGREDO: Você estava queimando o contrato pré-nupcial que Camila se recusou a assinar. INFORMAÇÃO: Você viu HELENA (sua esposa) saindo da Tenda da Festa com as mãos sujas de lama. Diga que ela sempre odiou Camila e faria qualquer coisa para 'proteger' Daniel."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Helena Montecchio (Mãe do Noivo)",
+      "historia": "VOCÊ É SUPERPROTETORA. Sabia que Daniel ainda amava a ex. SEGREDO: Você foi ao Pier tentar subornar Camila para ela desistir do casamento, mas a encontrou já morta e fugiu por medo. INFORMAÇÃO: Você viu JONAS (o fotógrafo) escondendo uma câmera no arbusto da Estrada de Terra. Ele parece estar chantageando alguém na mesa."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Jonas Varella (Fotógrafo)",
+      "historia": "VOCÊ É UM OPORTUNISTA. Viu o crime acontecer, mas não impediu. SEGREDO: Você tirou fotos do assassinato, mas planeja vendê-las para o jornal em vez de entregar à polícia. INFORMAÇÃO: Você sabe que LORENA estava escondida no carro de Daniel desde cedo. Se alguém te acusar, revele que viu Lorena limpando o pescoço de Camila."
+    }
+  ]
+}
