@@ -9,13 +9,24 @@ export default function EntrarNaSala() {
   const [jogadorId, setJogadorId] = useState<string | null>(null);
   const [salaId, setSalaId] = useState<string | null>(null);
   const [meuPapel, setMeuPapel] = useState<{ papel: string, historia: string } | null>(null);
-  // Atualizado: adicionamos 'votacao' às etapas possíveis
   const [status, setStatus] = useState<'form' | 'esperando' | 'votacao' | 'revelacao'>('form');
   const [mensagem, setMensagem] = useState('');
   
-  // Novos estados para a votação
   const [listaSuspeitos, setListaSuspeitos] = useState<string[]>([]);
   const [votoEnviado, setVotoEnviado] = useState(false);
+
+  // --- FUNÇÃO: Buscar todos os jogadores para a lista de votos ---
+  const buscarSuspeitos = async () => {
+    if (!salaId) return;
+    const { data } = await supabase
+      .from('jogadores')
+      .select('nome')
+      .eq('sala_id', salaId);
+    
+    if (data) {
+      setListaSuspeitos(data.map(j => j.nome).filter(n => n !== nome));
+    }
+  };
 
   // --- ESCUTA 01: Papel atribuído ---
   useEffect(() => {
@@ -42,6 +53,28 @@ export default function EntrarNaSala() {
   useEffect(() => {
     if (!salaId) return;
 
+    // --- NOVO: Sincronização Inicial de Status ---
+    // Isso garante que se o jogador entrar ou der F5 com a votação já aberta, a tela apareça.
+    const sincronizarStatusInicial = async () => {
+      const { data } = await supabase
+        .from('salas')
+        .select('status')
+        .eq('id', salaId)
+        .single();
+      
+      if (data) {
+        if (data.status === 'votacao') {
+          setStatus('votacao');
+          buscarSuspeitos();
+        } else if (data.status === 'revelacao') {
+          setStatus('revelacao');
+        }
+      }
+    };
+
+    sincronizarStatusInicial();
+
+    // Mantém a escuta para mudanças em tempo real
     const canalSala = supabase
       .channel(`status_sala_${salaId}`)
       .on(
@@ -51,7 +84,7 @@ export default function EntrarNaSala() {
           const novoStatus = payload.new.status;
           if (novoStatus === 'votacao') {
             setStatus('votacao');
-            buscarSuspeitos(); // Busca a lista de nomes para votar
+            buscarSuspeitos();
           } else if (novoStatus === 'revelacao') {
             setStatus('revelacao');
           }
@@ -61,20 +94,6 @@ export default function EntrarNaSala() {
 
     return () => { supabase.removeChannel(canalSala); };
   }, [salaId]);
-
-  // --- FUNÇÃO: Buscar todos os jogadores para a lista de votos ---
-  const buscarSuspeitos = async () => {
-    if (!salaId) return;
-    const { data } = await supabase
-      .from('jogadores')
-      .select('nome')
-      .eq('sala_id', salaId);
-    
-    if (data) {
-      // Filtra para não votar em si mesmo (opcional, mas recomendado)
-      setListaSuspeitos(data.map(j => j.nome).filter(n => n !== nome));
-    }
-  };
 
   // --- FUNÇÃO: Enviar o Voto ---
   const enviarVoto = async (nomeVotado: string) => {

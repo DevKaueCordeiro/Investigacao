@@ -1,7 +1,4 @@
-// app/page.tsx
 import JogoClient from './JogoClient';
-
-// Importe todos os seus casos aqui
 import caso01 from '../Casos/caso-01.json';
 import caso02 from '../Casos/caso-02.json';
 // Se tiver um caso 03 no futuro: import caso03 from '@/data/caso-03.json';
