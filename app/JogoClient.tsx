@@ -26,7 +26,6 @@ export default function JogoClient({ casos }: { casos: any[] }) {
   useEffect(() => {
     if (!salaId) return;
 
-    // Sincronização inicial
     const sincronizarDados = async () => {
       const { data } = await supabase
         .from('jogadores')
@@ -36,7 +35,6 @@ export default function JogoClient({ casos }: { casos: any[] }) {
       if (data) {
         setJogadores(data.map(j => j.nome));
         
-        // Contagem inicial de votos
         const contagem: { [key: string]: number } = {};
         data.forEach(j => {
           if (j.voto) contagem[j.voto] = (contagem[j.voto] || 0) + 1;
@@ -47,14 +45,13 @@ export default function JogoClient({ casos }: { casos: any[] }) {
 
     sincronizarDados();
 
-    // Canal para ouvir novos jogadores e novos VOTOS
     const canal = supabase
       .channel(`sala_host_${salaId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jogadores', filter: `sala_id=eq.${salaId}` },
         () => {
-          sincronizarDados(); // Recarrega tudo para manter a apuração exata
+          sincronizarDados(); 
         }
       )
       .subscribe();
@@ -62,7 +59,7 @@ export default function JogoClient({ casos }: { casos: any[] }) {
     return () => { supabase.removeChannel(canal); };
   }, [salaId]);
 
-  // --- 3. FUNÇÕES DE CONTROLO ---
+  // --- 3. FUNÇÕES DE CONTROLE ---
   const prepararNovaPartida = async () => {
     setCarregando(true);
     try {
@@ -83,30 +80,47 @@ export default function JogoClient({ casos }: { casos: any[] }) {
     }
   };
 
+  // --- NOVA LÓGICA DE DISTRIBUIÇÃO ---
   const distribuirPapeis = async () => {
     if (!salaId || !casoAtual) return;
     setCarregando(true);
     try {
       const { data: listaNoBanco } = await supabase.from('jogadores').select('id').eq('sala_id', salaId);
+      
       if (!listaNoBanco || listaNoBanco.length < 4) {
         alert("Mínimo 4 jogadores.");
+        setCarregando(false);
         return;
       }
 
-      let baralho = [...casoAtual.papeis_obrigatorios];
-      const faltam = listaNoBanco.length - baralho.length;
-      for (let i = 0; i < faltam; i++) {
-        baralho.push(casoAtual.papeis_adicionais[i % casoAtual.papeis_adicionais.length]);
+      const totalJogadores = listaNoBanco.length;
+      let baralho = [];
+
+      // 1. Se tiver até o número de obrigatórios (6), pega apenas os X primeiros obrigatórios
+      if (totalJogadores <= casoAtual.papeis_obrigatorios.length) {
+        baralho = [...casoAtual.papeis_obrigatorios.slice(0, totalJogadores)];
+      } 
+      // 2. Se tiver mais de 6, pega todos os obrigatórios e completa com os adicionais
+      else {
+        const extrasNecessarios = totalJogadores - casoAtual.papeis_obrigatorios.length;
+        const extras = casoAtual.papeis_adicionais.slice(0, extrasNecessarios);
+        baralho = [...casoAtual.papeis_obrigatorios, ...extras];
       }
+
+      // 3. Embaralha para ninguém saber quem é quem
       baralho = baralho.sort(() => Math.random() - 0.5);
 
-      for (let i = 0; i < listaNoBanco.length; i++) {
+      // 4. Salva no Supabase
+      for (let i = 0; i < totalJogadores; i++) {
         await supabase.from('jogadores').update({ 
           papel: baralho[i].titulo, 
           historia_secreta: baralho[i].historia 
         }).eq('id', listaNoBanco[i].id);
       }
-      alert("Papéis distribuídos! Inicie o interrogatório.");
+
+      alert(`Sucesso! ${totalJogadores} papéis distribuídos sem repetições.`);
+    } catch (err) {
+      alert("Erro ao distribuir papéis.");
     } finally {
       setCarregando(false);
     }
@@ -127,7 +141,7 @@ export default function JogoClient({ casos }: { casos: any[] }) {
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 p-8 font-mono">
-      <div className="max-w-2xl mx-auto border border-slate-800 p-6 bg-slate-900 shadow-2xl">
+      <div className="max-w-2xl mx-auto border border-slate-800 p-6 bg-slate-900 shadow-2xl rounded-xl">
         
         {/* TELA 0: SELEÇÃO */}
         {etapa === 'selecao' && (
@@ -149,7 +163,9 @@ export default function JogoClient({ casos }: { casos: any[] }) {
           <div className="space-y-6 animate-in fade-in">
             <h1 className="text-3xl font-bold text-red-600 uppercase italic underline decoration-wavy">Dossiê: {casoAtual.metadata.titulo}</h1>
             <p className="text-slate-300 leading-relaxed border-l-2 border-slate-700 pl-4 italic">{casoAtual.historia_publica}</p>
-            <button onClick={prepararNovaPartida} className="w-full bg-red-700 py-3 rounded font-bold uppercase hover:bg-red-600">Abrir Sala de Investigação</button>
+            <button onClick={prepararNovaPartida} disabled={carregando} className="w-full bg-red-700 py-3 rounded font-bold uppercase hover:bg-red-600 transition-colors disabled:opacity-50">
+              {carregando ? "Iniciando..." : "Abrir Sala de Investigação"}
+            </button>
           </div>
         )}
 
@@ -157,26 +173,31 @@ export default function JogoClient({ casos }: { casos: any[] }) {
         {etapa === 'cadastro' && (
           <div className="space-y-6">
             <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-               <h1 className="text-2xl font-bold text-red-500 uppercase">Aguardando Agentes</h1>
-               <div className="bg-slate-800 px-3 py-1 rounded text-xl font-black tracking-widest">{codigoSala}</div>
+               <div>
+                 <h1 className="text-2xl font-bold text-red-500 uppercase">Aguardando Agentes</h1>
+                 <p className="text-[10px] text-slate-500">TOTAL: {jogadores.length} JOGADORES</p>
+               </div>
+               <div className="bg-slate-800 px-3 py-1 rounded text-xl font-black tracking-widest border border-slate-700">{codigoSala}</div>
             </div>
             
-            <div className="bg-black/30 p-4 rounded border border-slate-800">
+            <div className="bg-black/30 p-4 rounded border border-slate-800 min-h-[100px]">
               <ul className="grid grid-cols-2 gap-2">
                 {jogadores.map((j, i) => (
-                  <li key={i} className="text-sm bg-slate-800 p-2 rounded border border-slate-700">👤 {j}</li>
+                  <li key={i} className="text-sm bg-slate-800 p-2 rounded border border-slate-700 animate-in zoom-in">👤 {j}</li>
                 ))}
               </ul>
             </div>
 
             <div className="flex flex-col gap-3">
-              <button onClick={distribuirPapeis} className="bg-green-700 py-3 rounded font-bold uppercase hover:bg-green-600 transition-all">Distribuir Papéis (Celulares)</button>
-              <button onClick={abrirVotacao} className="bg-yellow-600 py-2 rounded font-bold uppercase text-xs text-black">Ir para Votação Final</button>
+              <button onClick={distribuirPapeis} disabled={carregando} className="bg-green-700 py-3 rounded font-bold uppercase hover:bg-green-600 transition-all disabled:opacity-50">
+                {carregando ? "Sorteando..." : "Distribuir Papéis (Celulares)"}
+              </button>
+              <button onClick={abrirVotacao} className="bg-yellow-600 py-2 rounded font-bold uppercase text-xs text-black hover:bg-yellow-500 transition-all">Ir para Votação Final</button>
             </div>
           </div>
         )}
 
-        {/* TELA 3: APURAÇÃO DE VOTOS (TEMPO REAL) */}
+        {/* TELA 3: APURAÇÃO DE VOTOS */}
         {etapa === 'votacao' && (
           <div className="space-y-6 animate-in zoom-in">
             <h1 className="text-2xl font-bold text-yellow-500 uppercase tracking-widest text-center border-b border-slate-800 pb-2">Votação em Curso</h1>
@@ -192,7 +213,7 @@ export default function JogoClient({ casos }: { casos: any[] }) {
               ))}
             </div>
             <p className="text-center text-[10px] text-slate-500 uppercase animate-pulse">Aguardando todos os agentes votarem pelo dispositivo móvel...</p>
-            <button onClick={encerrarCaso} className="w-full bg-red-700 py-4 rounded font-black uppercase text-xl border-4 border-red-900 shadow-2xl">Revelar Assassino</button>
+            <button onClick={encerrarCaso} className="w-full bg-red-700 py-4 rounded font-black uppercase text-xl border-4 border-red-900 shadow-2xl hover:bg-red-600 transition-all">Revelar Assassino</button>
           </div>
         )}
 
@@ -206,7 +227,7 @@ export default function JogoClient({ casos }: { casos: any[] }) {
                 {casoAtual.papeis_obrigatorios.find((p: any) => p.tipo === 'assassino')?.titulo}
               </h2>
             </div>
-            <button onClick={() => window.location.reload()} className="bg-slate-700 px-10 py-3 rounded-full font-bold uppercase text-xs tracking-widest">Novo Jogo</button>
+            <button onClick={() => window.location.reload()} className="bg-slate-700 px-10 py-3 rounded-full font-bold uppercase text-xs tracking-widest hover:bg-slate-600 transition-all">Novo Jogo</button>
           </div>
         )}
       </div>

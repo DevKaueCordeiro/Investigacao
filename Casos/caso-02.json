@@ -2,56 +2,61 @@
   "metadata": {
     "id": "c002",
     "titulo": "Até que a Morte os Separe",
-    "autor": "Baseado em Enigminds"
+    "versao": "10-Jogadores-Oficial"
   },
-  "historia_publica": "O casamento das famílias Montecchio e D’Aragon terminou em tragédia. Camila foi encontrada morta no Pier do Lago minutos antes de subir ao altar. Cartas de término, GPS alterados e silhuetas na escuridão... todos no círculo íntimo têm um segredo a esconder.",
+  "historia_publica": "O Pier do Lago Valverde tornou-se uma cena de crime. Camila D’Aragon foi encontrada sem vida minutos antes de seu casamento com Daniel Montecchio. Quatro suspeitos foram detidos de imediato, mas a verdade parece estar escondida sob camadas de falência familiar e ressentimentos antigos.",
   "papeis_obrigatorios": [
     {
       "tipo": "assassino",
-      "titulo": "Lorena Bellini (Ex-Namorada)",
-      "historia": "VOCÊ MATOU CAMILA. Daniel te deixou por ela após anos de namoro. Você apareceu no casamento sem ser convidada. Às 19:40, você confrontou Camila no Pier e a estrangulou em um acesso de fúria. SEGREDO: Você perdeu um brinco de safira azul durante a luta. INFORMAÇÃO: Você viu ÁLVARO (o pai do noivo) queimando documentos na Clareira logo após o crime. Use isso para sugerir que ele matou a noiva por questões financeiras."
+      "titulo": "Daniel Montecchio (O Noivo)",
+      "historia": "VOCÊ MATOU CAMILA. O casamento era a única forma de salvar sua família da falência, mas você descobriu que os D'Aragon também não tinham dinheiro. Para receber o seguro e evitar a vergonha, você a estrangulou no Pier às 19:40. SEGREDO: Você tem a aliança dela no bolso e planeja dizer que foi um roubo. INFORMAÇÃO: Você viu LORENA (sua ex) no pier e vai usá-la como culpada perfeita se for pressionado."
     },
     {
       "tipo": "investigador",
       "titulo": "Inspetora Olivia Ferraz",
-      "historia": "VOCÊ TEM O CONTROLE. Sabe que o crime foi às 19:45 e que houve luta. INFORMAÇÕES: 1. Daniel recebeu uma carta de Lorena dizendo que ela estaria lá. 2. O GPS do carro da família mostra que HELENA saiu da rota planejada. 3. JONAS foi visto no Pier tirando fotos escondido antes do corpo ser achado. Confronte-os sobre esses horários."
+      "historia": "VOCÊ CONDUZ O CASO. Sabe que o crime foi por estrangulamento e ocorreu entre 19:30 e 20:00. INFORMAÇÕES TÉCNICAS: 1. O GPS do carro de Helena mostra que ela mentiu a localização. 2. O diário de Camila (irmã) prova ódio pela vítima. 3. O noivo, Daniel, está calmo demais para a situação."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Álvaro Montecchio (Sogro)",
+      "historia": "SUSPEITO OFICIAL 1. Você está desesperado com as dívidas da família. SEGREDO: Você foi pego queimando um contrato pré-nupcial que Camila assinou e que não favorecia seu filho. INFORMAÇÃO: Você sabe que Daniel tem um temperamento violento quando as coisas não saem como ele quer."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Camila D’Aragon (Irmã)",
+      "historia": "SUSPEITO OFICIAL 2. Você sempre viveu à sombra da vítima. SEGREDO: Você escreveu no seu diário que queria que ela desaparecesse. Estava no pier bebendo vinho e encontrou o corpo, mas fugiu por medo. INFORMAÇÃO: Você viu Daniel limpando as mãos com um lenço manchado de maquiagem branca logo após o crime."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Lorena Bellini (Ex-Namorada)",
+      "historia": "SUSPEITO OFICIAL 3. Você nunca aceitou o fim do namoro. SEGREDO: Você invadiu a propriedade e deixou um brinco de safira cair no Pier enquanto discutia com Daniel antes do crime. INFORMAÇÃO: Daniel recebeu uma carta sua de ameaça. Você o viu saindo do pier com uma expressão fria às 19:45."
+    },
+    {
+      "tipo": "testemunha",
+      "titulo": "Jonas Varella (Motorista)",
+      "historia": "SUSPEITO OFICIAL 4. Você ouve tudo no carro. SEGREDO: Você está chantageando Helena Montecchio porque sabe que ela saiu da propriedade durante a tarde para algo misterioso. INFORMAÇÃO: Você viu uma silhueta alta (parecida com a de Daniel) jogando algo pesado no lago logo após os gritos."
     }
   ],
   "papeis_adicionais": [
     {
       "tipo": "testemunha",
-      "titulo": "Álvaro Montecchio (Pai do Noivo)",
-      "historia": "VOCÊ ESCONDE UM ESCÂNDALO. Você era contra o casamento porque a família D’Aragon está falida. SEGREDO: Você estava queimando o contrato pré-nupcial que Camila se recusou a assinar. INFORMAÇÃO: Você viu HELENA (sua esposa) saindo da Tenda da Festa com as mãos sujas de lama. Diga que ela sempre odiou Camila e faria qualquer coisa para 'proteger' Daniel."
-    },
-    {
-      "tipo": "testemunha",
       "titulo": "Helena Montecchio (Mãe do Noivo)",
-      "historia": "VOCÊ É SUPERPROTETORA. Sabia que Daniel ainda amava a ex. SEGREDO: Você foi ao Pier tentar subornar Camila para ela desistir do casamento, mas a encontrou já morta e fugiu por medo. INFORMAÇÃO: Você viu JONAS (o fotógrafo) escondendo uma câmera no arbusto da Estrada de Terra. Ele parece estar chantageando alguém na mesa."
+      "historia": "VOCÊ PROTEGE SEU FILHO. SEGREDO: Você mentiu sobre onde estava às 18:00. Você estava vendendo suas joias escondida para pagar agiotas. INFORMAÇÃO: Você sabe que Daniel não amava Camila e que o casamento era apenas um 'acordo de negócios' que deu errado."
     },
     {
       "tipo": "testemunha",
-      "titulo": "Jonas Varella (Fotógrafo)",
-      "historia": "VOCÊ É UM OPORTUNISTA. Viu o crime acontecer, mas não impediu. SEGREDO: Você tirou fotos do assassinato, mas planeja vendê-las para o jornal em vez de entregar à polícia. INFORMAÇÃO: Você sabe que LORENA estava escondida no carro de Daniel desde cedo. Se alguém te acusar, revele que viu Lorena limpando o pescoço de Camila."
+      "titulo": "Ricardo D'Aragon (Pai da Noiva)",
+      "historia": "VOCÊ VIU O CASAMENTO COMO UM NEGÓCIO. SEGREDO: Você está à beira da falência e precisava que esse casamento acontecesse para fundir as empresas. INFORMAÇÃO: Você ouviu Daniel e Camila gritando um com o outro sobre 'mentiras financeiras' no quarto de vestir horas antes."
     },
     {
-    "tipo": "testemunha",
-    "titulo": "Camila D’Aragon (Irmã)",
-    "historia": "VOCÊ SE SENTE INVISÍVEL. Sua irmã sempre foi a favorita. SEGREDO: Você escreveu em seu diário que não suportava mais ser ignorada. Você estava no Pier com uma garrafa de vinho quando encontrou o corpo e entrou em pânico. INFORMAÇÃO: Você ouviu o NOIVO (Daniel) discutindo no telefone com uma mulher que dizia que apareceria no casamento de qualquer jeito. Daniel parece estar escondendo o fato de que a ex dele estava aqui."
+      "tipo": "testemunha",
+      "titulo": "Mônica (Madrinha de Honra)",
+      "historia": "A MELHOR AMIGA 'FIEL'. SEGREDO: Você é apaixonada por Daniel e tentou sabotar o vestido da noiva. Você odeia Camila em segredo. INFORMAÇÃO: Você viu Daniel escondendo um objeto metálico (a aliança?) no bolso do paletó enquanto todos corriam para o pier."
     },
     {
-    "tipo": "testemunha",
-    "titulo": "Daniel Montecchio (O Noivo)",
-    "historia": "VOCÊ ESTÁ SOB PRESSÃO. O casamento do ano virou um funeral. SEGREDO: Você recebeu uma carta de Lorena dizendo que ela estaria lá. Você tentou encontrá-la antes da cerimônia para expulsá-la, mas não a achou. INFORMAÇÃO: Você viu seu pai, ÁLVARO, queimando um papel que parecia ser um contrato na clareira. Ele parecia muito mais aliviado do que triste."
-    },
-    {
-    "tipo": "testemunha",
-    "titulo": "Madrinha Invejosa (Mônica)",
-    "historia": "VOCÊ QUERIA ESTAR NO LUGAR DELA. SEGREDO: Você era apaixonada pelo Daniel e tentou sabotar o vestido da noiva rasgando o ombro antes da cerimônia. INFORMAÇÃO: Você viu JONAS (o motorista) mexendo no GPS do carro da família para apagar os rastros de onde Helena esteve durante a tarde."
-    },
-    {
-    "tipo": "testemunha",
-    "titulo": "O Barman (Fritz)",
-    "historia": "VOCÊ VÊ TUDO POR TRÁS DO BALCÃO. SEGREDO: Você serviu álcool puro para Álvaro a pedido dele, para 'acalmar os nervos'. INFORMAÇÃO: Você viu a irmã da noiva, CAMILA, correndo em direção à Estrada de Terra com as mãos sujas de terra e o rosto borrado de choro às 19:50."
+      "tipo": "testemunha",
+      "titulo": "Fritz (O Barman)",
+      "historia": "O OBSERVADOR SILENCIOSO. SEGREDO: Você viu Daniel bebendo doses puras de whisky sozinho antes da cerimônia, parecendo alguém que ia tomar uma decisão drástica. INFORMAÇÃO: Você viu a irmã da noiva, Camila, correndo com as mãos sujas de terra em direção à estrada logo após o sumiço da noiva."
     }
   ]
 }
